@@ -1,0 +1,15 @@
+# Plan B (sin internet / sin Atlas): MongoDB local en Docker.
+# Uso:  docker compose up -d
+# Luego en backend/.env:  MONGODB_URI=mongodb://localhost:27017/networking
+services:
+  mongo:
+    image: mongo:7
+    container_name: networkinghub-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:

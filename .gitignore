@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+build/
+
+# Variables de entorno (NUNCA subir secretos)
+.env
+.env.local
+.env.*.local
+
+# Logs
+backend/logs/*
+!backend/logs/.gitkeep
+*.log
+npm-debug.log*
+
+# Archivos subidos en modo local
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+coverage/
