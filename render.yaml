@@ -48,6 +48,8 @@ services:
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     envVars:
+      - key: NODE_VERSION
+        value: '22'
       - key: VITE_API_URL
         sync: false # URL del backend + /api, ej: https://networkinghub-api.onrender.com/api
       - key: VITE_APP_NAME
