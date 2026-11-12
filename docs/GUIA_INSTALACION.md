@@ -193,6 +193,7 @@ Para detener: `Ctrl + C` en la terminal.
 | 2 | `node` / `npm` "no se reconoce como comando" | Reinstalar Node LTS marcando "Add to PATH" y **reabrir** PowerShell. |
 | 3 | `[ERROR] Configuración inválida ... Falta MONGODB_URI` | No existe `backend\.env` o está vacío. Repetir el paso 5. |
 | 4 | `No se pudo conectar a MongoDB` / `querySrv ENOTFOUND` / timeout | Revisar la URI (usuario, contraseña, cluster), Network Access `0.0.0.0/0` en Atlas, o la red bloquea el puerto → hotspot / plan B / plan C. |
+| 4b | `querySrv ECONNREFUSED _mongodb._tcp.cluster0...` | Node no logra usar el DNS del sistema (pasa con algunas VPN/antivirus/redes). El backend ya lo resuelve solo usando DNS públicos (8.8.8.8 / 1.1.1.1) y lo avisa con un `warn` en la consola. Si igual falla, la red bloquea el DNS: probar con el hotspot del celular. |
 | 5 | `bad auth : authentication failed` | Usuario o contraseña de la **base** (no de la cuenta de Atlas) incorrectos, o caracteres especiales sin codificar. |
 | 6 | `El puerto 4000 ya está en uso` o Vite: `Port 5173 is in use` | Hay otra instancia corriendo. Cerrar la otra terminal, o: `Get-NetTCPConnection -LocalPort 4000 \| Select OwningProcess` y `Stop-Process -Id <id>`. |
 | 7 | En el navegador: "No se pudo conectar con el servidor" | El backend no está levantado o se cayó: mirar la terminal `[back]`. Verificar `VITE_API_URL` en `frontend\.env` (debe terminar en `/api`). |
