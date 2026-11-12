@@ -428,7 +428,12 @@ Una función `(req, res, next)` que se ejecuta en el camino de la request antes 
 En dos niveles: el service busca si ya existe una inscripción confirmada y responde 409 con mensaje claro; y el modelo tiene un **índice único `(user, event)`**, así aunque lleguen dos requests simultáneas, la base rechaza la segunda (error 11000 → 409).
 
 **11. ¿Cómo controlan el cupo? ¿Hay condición de carrera?**
-Se cuentan las inscripciones confirmadas y se compara con `capacity` antes de crear. En teoría, con dos requests exactamente simultáneas por el último lugar podría pasarse en 1. Para evitarlo en producción se usaría una **transacción** de MongoDB o un contador atómico en el evento (`findOneAndUpdate` con `$inc` y la condición `registered < capacity`).
+Sí, la contemplamos. Si dos personas tocan "Inscribirme" al mismo tiempo por el último lugar, las dos podrían pasar el control "¿hay cupo?". Por eso `registerToEvent` (en `registrations.service.ts`) trabaja en 3 pasos:
+1. **Chequeo rápido**: si ya está lleno, responde 409 `EVENT_FULL` sin tocar nada.
+2. **Reserva**: guarda la inscripción.
+3. **Verificación anti-carrera**: cuenta cuántas inscripciones confirmadas llegaron **antes** que la suya (por fecha y, si empatan, por `_id`). Si ya hay `capacity` antes, deshace la suya y responde 409.
+
+Como todas las requests simultáneas ven el mismo orden, quedan exactamente las primeras N. El smoke test lo comprueba: lanza **6 inscripciones simultáneas a un evento con cupo 2** y verifica que entren exactamente 2 (sin este paso entraban las 6). Alternativas: una **transacción** de MongoDB (necesita replica set) o un contador atómico con `$inc` y condición.
 
 **12. ¿Cómo se valida la información?**
 Tres capas: (1) el **formulario** de AntD (respuesta inmediata al usuario), (2) **Zod** en el middleware `validate` (forma y tipos de los datos; responde 400 con detalle por campo), (3) **reglas de negocio** en los services (cupo, fechas dentro del evento, ownership) y validaciones del esquema de Mongoose. Nunca se confía solo en el cliente.
@@ -503,15 +508,23 @@ maxPerCompany: number;
 maxPerCompany: { type: Number, default: 0, min: 0 }, // 0 = sin límite
 ```
 
-**2. Validación** — `backend/src/modules/events/events.schemas.ts`, dentro de `eventFields`:
+**2. Validación** — `backend/src/modules/events/events.schemas.ts`. Dentro de `eventFields` (sin valor por defecto):
 
 ```ts
-maxPerCompany: z.coerce.number().int().min(0, 'No puede ser negativo').default(0),
+maxPerCompany: z.coerce.number().int().min(0, 'No puede ser negativo'),
+```
+
+y en `createEventSchema`, junto a los otros defaults (`isOnline`, `tags`):
+
+```ts
+maxPerCompany: eventFields.maxPerCompany.default(0),
 ```
 
 (Como `createEventSchema` y `updateEventSchema` usan `eventFields`, crear y editar ya lo aceptan.)
 
-**3. Regla de negocio** — `backend/src/modules/registrations/registrations.service.ts`, en `registerToEvent`, después del control de cupo y **antes** de "Si se había inscripto y canceló":
+> ⚠️ **Importante:** el `.default()` va **solo** en `createEventSchema`. En zod 4, un default dentro de `eventFields` se aplicaría también al editar, y pisaría el valor guardado cada vez que se edita otro campo. Por eso está explicado en el comentario de ese archivo.
+
+**3. Regla de negocio** — `backend/src/modules/registrations/registrations.service.ts`, en `registerToEvent`, después del paso **1) Chequeo rápido** y **antes** del paso **2) "Reservamos" el lugar**:
 
 ```ts
 // Límite de inscriptos por empresa
@@ -765,3 +778,4 @@ Y en `renderAction`, en el bloque `if (event.isRegistered)`, agregar dentro del 
 | 21 | `frontend/src/pages/EventDetailPage.tsx` | Detalle de evento e inscripción. |
 | 22 | `frontend/src/pages/organizer/EventFormPage.tsx` | Crear/editar evento, portada y agenda. |
 | 23 | `frontend/src/components/ErrorBoundary.tsx` | Pantalla "Algo salió mal" + reporte al backend. |
+| 24 | `frontend/src/context/ThemeContext.tsx` + `components/ThemeToggle.tsx` | Modo claro/oscuro: guarda la preferencia y anima el cambio (círculo que se expande desde el botón). |

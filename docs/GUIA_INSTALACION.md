@@ -181,7 +181,7 @@ Para detener: `Ctrl + C` en la terminal.
 - [ ] **Contactos** → Recibidas → aceptar la solicitud de Martina Sánchez.
 - [ ] **Mensajes** → abrir la conversación con Juan Pérez (tiene 1 sin leer) → enviar un mensaje.
 - [ ] Abrir `http://localhost:4000/api/debug/error` y verificar que aparece en `backend\logs\error-<fecha>.log`.
-- [ ] (opcional) `npm run smoke` → "Resultado: 33/33 pruebas OK".
+- [ ] (opcional) `npm run smoke` → "Resultado: 36/36 pruebas OK".
 
 ---
 

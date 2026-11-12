@@ -8,6 +8,7 @@ Trabajo Práctico Final de **Programación III**. Aplicación web full-stack (ME
 - **Organizadores**: crean, editan y cancelan eventos; cargan la agenda (sesiones con horario, orador y sala); suben una portada; ven un panel con estadísticas; **descargan el listado de inscriptos en CSV o Excel**.
 - **Participantes**: exploran eventos con filtros (tipo, texto, fechas), se inscriben (con control de cupo y duplicados), ven su **agenda consolidada**, reciben **sugerencias de networking** según rubro, intereses y eventos en común, envían solicitudes de contacto y **chatean** con sus contactos.
 - Perfil editable con **foto (avatar)** guardada en disco local o en **AWS S3**.
+- **Modo claro / oscuro** con animación (botón luna/sol en el encabezado); recuerda la preferencia.
 - **Manejo de errores robusto**: mensajes claros en pantalla y **logs en archivos de texto** (`backend/logs/`), incluidos los errores del navegador.
 - **Seed** (migración inicial) con datos de demo y **smoke test** automático de la API.
 - Listo para **deploy en Render** (`render.yaml`).
@@ -16,7 +17,7 @@ Trabajo Práctico Final de **Programación III**. Aplicación web full-stack (ME
 
 | Capa | Tecnologías |
 |------|-------------|
-| Frontend | React 18, TypeScript, Vite, Ant Design 5, React Router 6, axios, dayjs |
+| Frontend | React 18, TypeScript, Vite, Ant Design 5 (modo claro/oscuro), React Router 7, axios, dayjs |
 | Backend | Node.js, Express 4, TypeScript, Mongoose 8, Zod, JWT, bcryptjs, winston + morgan, helmet, cors, express-rate-limit, multer, exceljs, AWS SDK v3 (S3) |
 | Base de datos | MongoDB (Atlas M0 gratuito, Docker o local) |
 | Deploy | Render (Web Service + Static Site) |
@@ -108,7 +109,7 @@ Todas las cuentas usan la contraseña **`Demo1234!`**
 | `npm run dev:memory` | Igual que `dev` pero con MongoDB en memoria y seed automático (plan C) |
 | `npm run seed` | Carga los datos de demo (no duplica si ya existen) |
 | `npm run seed:reset` | Borra todo y vuelve a cargar los datos de demo |
-| `npm run smoke` | Prueba automática de la API (33 verificaciones) con una base en memoria |
+| `npm run smoke` | Prueba automática de la API (36 verificaciones) con una base en memoria |
 | `npm run build` | Compila backend (`backend/dist`) y frontend (`frontend/dist`) |
 | `npm start` | Inicia el backend compilado |
 | `npm run lint` | ESLint en backend y frontend |

@@ -34,7 +34,7 @@ Registro breve de las decisiones tomadas durante el desarrollo y **por qué**. S
 | 16 | **Los borradores (`draft`) solo los ve su organizador** | Un evento no publicado no debe aparecer en el listado ni aceptar inscripciones. |
 | 17 | **Conexión rechazada = no se puede volver a enviar** | Evita spam de solicitudes. Las conexiones en cualquier estado se excluyen de las sugerencias. |
 | 18 | **Duplicados de conexión en cualquier dirección** se evitan con `pairKey` (ids ordenados) + índice único | `A→B` y `B→A` generan la misma clave. Simple de explicar y garantizado por la base. |
-| 19 | **El cupo se controla con "contar y luego insertar"** | Suficiente para un TP. En un sistema con mucha concurrencia se usaría una transacción o un contador atómico (`$inc` con condición). Está mencionado en la guía de defensa. |
+| 19 | **El cupo se controla con "chequeo + reserva + verificación anti-carrera"** | Guardar la inscripción y después verificar que haya quedado entre las primeras N (por fecha y `_id`) garantiza que el cupo nunca se supere con inscripciones simultáneas. No requiere transacciones, que en MongoDB necesitan replica set (Docker y la base en memoria no lo tienen). Lo prueba el smoke test con 6 inscripciones simultáneas a un evento de cupo 2. |
 | 20 | **Al editar fechas de un evento**, se rechaza si alguna sesión de la agenda queda afuera; el cupo no puede bajar de los inscriptos actuales | Mantiene los datos consistentes. |
 
 ## Errores y logs
@@ -67,4 +67,8 @@ Registro breve de las decisiones tomadas durante el desarrollo y **por qué**. S
 |---|----------|---------|
 | 35 | **Smoke test con MongoDB en memoria** (`npm run smoke`) | Prueba la API de punta a punta sin tocar la base real ni necesitar Atlas. |
 | 36 | **`npm run dev:memory`** (plan C) | Levanta todo con una base en memoria y el seed cargado: sirve si no hay internet ni Docker el día de la defensa. |
-| 37 | **React 18 + Ant Design 5 + React Router 6** | Versiones estables y compatibles entre sí (AntD 5 con React 19 necesita un parche). |
+| 37 | **React 18 + Ant Design 5 + React Router 7** | Versiones estables y compatibles entre sí (AntD 5 con React 19 necesita un parche). React Router 7 corrige vulnerabilidades de la 6 y mantiene la misma API (`BrowserRouter`, `Routes`, `useNavigate`). |
+| 38 | **Zod 4** y `overrides` de npm para `uuid` (usado por exceljs) y `minimatch` (usado por ESLint) | Dejar `npm audit` en **0 vulnerabilidades**. Zod 4 aplica los `.default()` incluso dentro de `.partial()`: por eso los defaults van solo en los esquemas de **alta** y no en los de edición (si no, editar un campo pisaría otros). |
+| 39 | **Estado "Finalizado" calculado en el frontend** (`utils/eventStatus.ts`) | Un evento publicado cuya fecha ya pasó se **muestra** como finalizado sin necesidad de un proceso programado que actualice la base. El backend ya bloquea inscripciones a eventos terminados por fecha. |
+| 40 | **Modo oscuro** con el `darkAlgorithm` de Ant Design + View Transitions API | Ant Design recalcula toda la paleta a partir de unos pocos colores. La animación (círculo que se expande desde el botón) usa una API nativa del navegador; donde no existe, o si el usuario pidió reducir movimiento, el cambio es instantáneo. La preferencia se guarda en `localStorage`, o se usa la del sistema operativo. |
+| 41 | **Carga diferida de páginas** (`React.lazy`) y librerías en archivos separados | El código propio pasó de 1,4 MB a ~30 KB más una página por vez. Las librerías quedan en caché del navegador entre deploys. |
