@@ -1,0 +1,25 @@
+/* Estilos globales mínimos (el resto lo resuelve Ant Design) */
+body {
+  margin: 0;
+  background: #f5f7fb;
+}
+
+.chat-bubble {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chat-bubble.mine {
+  background: #2f54eb;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.theirs {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-bottom-left-radius: 4px;
+}

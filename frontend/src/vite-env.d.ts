@@ -1,0 +1,11 @@
+/// <reference types="vite/client" />
+
+// Tipado de las variables de entorno (ver .env.example)
+interface ImportMetaEnv {
+  readonly VITE_API_URL?: string;
+  readonly VITE_APP_NAME?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
