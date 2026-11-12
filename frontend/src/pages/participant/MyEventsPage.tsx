@@ -20,6 +20,7 @@ import { EventStatusTag, EventTypeTag } from '../../components/EventTags';
 import { PageHeader } from '../../components/PageHeader';
 import type { MyRegistrations } from '../../types';
 import { formatEventRange } from '../../utils/format';
+import { effectiveStatus } from '../../utils/eventStatus';
 import { feedback } from '../../utils/feedback';
 
 /** Página /my-events: mis inscripciones + agenda consolidada de las próximas charlas. */
@@ -131,11 +132,7 @@ export function MyEventsPage() {
                       >
                         <Space size={4} wrap>
                           <EventTypeTag type={event.type} />
-                          <EventStatusTag
-                            status={
-                              isPast && event.status === 'published' ? 'finished' : event.status
-                            }
-                          />
+                          <EventStatusTag status={effectiveStatus(event)} />
                         </Space>
                         <Typography.Title level={5} style={{ margin: '8px 0 4px' }}>
                           {event.title}

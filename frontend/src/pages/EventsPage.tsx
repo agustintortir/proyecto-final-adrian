@@ -63,7 +63,7 @@ export function EventsPage() {
 
       <Card style={{ marginBottom: 24 }}>
         <Row gutter={[12, 12]}>
-          <Col xs={24} md={8}>
+          <Col xs={24} md={7}>
             <Input.Search
               placeholder="Buscar por título, lugar o tema"
               allowClear
@@ -90,7 +90,7 @@ export function EventsPage() {
               onChange={(range) => handleDates(range as [Dayjs | null, Dayjs | null] | null)}
             />
           </Col>
-          <Col xs={24} md={5}>
+          <Col xs={24} md={6}>
             <Segmented
               block
               value={filters.when}

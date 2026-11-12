@@ -3,6 +3,7 @@ import { ClockCircleOutlined, EnvironmentOutlined, GlobalOutlined } from '@ant-d
 import { useNavigate } from 'react-router-dom';
 import type { NetworkingEvent } from '../types';
 import { formatDateTime } from '../utils/format';
+import { effectiveStatus } from '../utils/eventStatus';
 import { EventCover } from './EventCover';
 import { EventStatusTag, EventTypeTag } from './EventTags';
 
@@ -23,7 +24,9 @@ export function EventCard({ event }: { event: NetworkingEvent }) {
     >
       <Space size={4} wrap style={{ marginBottom: 8 }}>
         <EventTypeTag type={event.type} />
-        {event.status !== 'published' && <EventStatusTag status={event.status} />}
+        {effectiveStatus(event) !== 'published' && (
+          <EventStatusTag status={effectiveStatus(event)} />
+        )}
       </Space>
       <Typography.Title level={5} ellipsis={{ rows: 2 }} style={{ marginTop: 0 }}>
         {event.title}

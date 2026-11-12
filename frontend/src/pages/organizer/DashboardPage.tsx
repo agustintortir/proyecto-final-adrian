@@ -29,6 +29,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { EventStatusTag, EventTypeTag } from '../../components/EventTags';
 import type { NetworkingEvent } from '../../types';
 import { formatShortDateTime } from '../../utils/format';
+import { effectiveStatus } from '../../utils/eventStatus';
 import { feedback } from '../../utils/feedback';
 
 /** Página /organizer/dashboard: resumen de los eventos del organizador. */
@@ -152,9 +153,9 @@ export function DashboardPage() {
             },
             {
               title: 'Estado',
-              dataIndex: 'status',
+              key: 'status',
               width: 110,
-              render: (status) => <EventStatusTag status={status} />,
+              render: (_, event) => <EventStatusTag status={effectiveStatus(event)} />,
             },
             {
               title: 'Inscriptos',

@@ -26,6 +26,7 @@ import { EventStatusTag, EventTypeTag } from '../components/EventTags';
 import { UserAvatar } from '../components/UserAvatar';
 import type { EventDetail } from '../types';
 import { formatEventRange } from '../utils/format';
+import { effectiveStatus } from '../utils/eventStatus';
 import { feedback } from '../utils/feedback';
 
 /** Página /events/:id: detalle, agenda, cupos e inscripción. */
@@ -205,7 +206,7 @@ export function EventDetailPage() {
         <Col xs={24} lg={16}>
           <Space size={4} wrap style={{ marginBottom: 8 }}>
             <EventTypeTag type={event.type} />
-            <EventStatusTag status={event.status} />
+            <EventStatusTag status={effectiveStatus(event)} />
             {event.isOnline && <Tag color="cyan">Online</Tag>}
           </Space>
           <Typography.Title level={2} style={{ marginTop: 0 }}>

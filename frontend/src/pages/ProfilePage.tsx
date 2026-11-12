@@ -25,7 +25,8 @@ export function ProfilePage() {
   const handleSave = async (values: UpdateProfilePayload) => {
     setSaving(true);
     try {
-      const updated = await usersApi.updateMe(values);
+      // Si se limpió el rubro, mandamos "" para que el backend lo borre
+      const updated = await usersApi.updateMe({ ...values, industry: values.industry ?? '' });
       updateUser(updated);
       feedback.success('Perfil actualizado');
     } catch {
