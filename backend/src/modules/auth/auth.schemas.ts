@@ -10,7 +10,7 @@ export const registerSchema = z.object({
     .min(8, 'La contraseña debe tener al menos 8 caracteres')
     .max(72, 'La contraseña no puede superar los 72 caracteres'),
   role: z.enum(USER_ROLES, {
-    errorMap: () => ({ message: 'El rol debe ser organizer o participant' }),
+    error: 'El rol debe ser organizer o participant',
   }),
   company: z.string().trim().max(100).default(''),
   position: z.string().trim().max(100).default(''),

@@ -31,7 +31,7 @@ function normalizeError(err: unknown): AppError {
   // Errores de validación de Zod (datos del request inválidos)
   if (err instanceof ZodError) {
     const details = err.issues.map((issue) => ({
-      field: issue.path.join('.'),
+      field: issue.path.map(String).join('.'),
       message: issue.message,
     }));
     const first = details[0];

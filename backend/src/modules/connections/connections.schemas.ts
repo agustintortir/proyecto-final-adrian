@@ -16,7 +16,7 @@ export const listConnectionsQuerySchema = z.object({
 
 export const respondConnectionSchema = z.object({
   status: z.enum(['accepted', 'rejected'], {
-    errorMap: () => ({ message: 'El estado debe ser accepted o rejected' }),
+    error: 'El estado debe ser accepted o rejected',
   }),
 });
 

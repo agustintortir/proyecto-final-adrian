@@ -2,20 +2,22 @@ import { z } from 'zod';
 import { EVENT_TYPES } from '../../constants/catalogs';
 import { emptyToUndefined, optionalDate, paginationSchema } from '../../utils/validation';
 
+// Campos del evento SIN valores por defecto (los defaults se agregan solo al crear:
+// en zod 4 un .default() se aplica incluso dentro de .partial(), y al editar pisaría datos).
 const eventFields = {
   title: z.string().trim().min(3, 'El título debe tener al menos 3 caracteres').max(150),
-  type: z.enum(EVENT_TYPES, { errorMap: () => ({ message: 'Tipo de evento inválido' }) }),
+  type: z.enum(EVENT_TYPES, { error: 'Tipo de evento inválido' }),
   description: z
     .string()
     .trim()
     .min(10, 'La descripción debe tener al menos 10 caracteres')
     .max(5000),
   location: z.string().trim().min(2, 'Indicá el lugar o el link del evento').max(200),
-  isOnline: z.boolean().default(false),
-  startDate: z.coerce.date({ errorMap: () => ({ message: 'Fecha de inicio inválida' }) }),
-  endDate: z.coerce.date({ errorMap: () => ({ message: 'Fecha de fin inválida' }) }),
+  isOnline: z.boolean(),
+  startDate: z.coerce.date({ error: 'Fecha de inicio inválida' }),
+  endDate: z.coerce.date({ error: 'Fecha de fin inválida' }),
   capacity: z.coerce.number().int().min(1, 'El cupo mínimo es 1').max(100000),
-  tags: z.array(z.string().trim().min(1).max(40)).max(15, 'Máximo 15 etiquetas').default([]),
+  tags: z.array(z.string().trim().min(1).max(40)).max(15, 'Máximo 15 etiquetas'),
 };
 
 const endAfterStart = {
@@ -25,7 +27,12 @@ const endAfterStart = {
 
 // Al crear se puede guardar como borrador o publicar directamente.
 export const createEventSchema = z
-  .object({ ...eventFields, status: z.enum(['draft', 'published']).default('published') })
+  .object({
+    ...eventFields,
+    isOnline: eventFields.isOnline.default(false),
+    tags: eventFields.tags.default([]),
+    status: z.enum(['draft', 'published']).default('published'),
+  })
   .refine((data) => data.endDate > data.startDate, endAfterStart);
 
 // Al editar todos los campos son opcionales. Cancelar se hace con DELETE /events/:id.

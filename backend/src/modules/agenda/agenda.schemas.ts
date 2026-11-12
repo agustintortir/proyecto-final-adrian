@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import { objectIdSchema } from '../../utils/validation';
 
+// Campos SIN valores por defecto (en zod 4 un .default() se aplica incluso dentro de .partial()
+// y al editar borraría la descripción/orador/sala). Los defaults van solo en el esquema de alta.
 const agendaFields = {
   title: z.string().trim().min(3, 'El título debe tener al menos 3 caracteres').max(150),
-  description: z.string().trim().max(1000).default(''),
-  speaker: z.string().trim().max(100).default(''),
-  room: z.string().trim().max(100).default(''),
-  startTime: z.coerce.date({ errorMap: () => ({ message: 'Hora de inicio inválida' }) }),
-  endTime: z.coerce.date({ errorMap: () => ({ message: 'Hora de fin inválida' }) }),
+  description: z.string().trim().max(1000),
+  speaker: z.string().trim().max(100),
+  room: z.string().trim().max(100),
+  startTime: z.coerce.date({ error: 'Hora de inicio inválida' }),
+  endTime: z.coerce.date({ error: 'Hora de fin inválida' }),
 };
 
 const endAfterStart = {
@@ -16,7 +18,12 @@ const endAfterStart = {
 };
 
 export const createAgendaItemSchema = z
-  .object(agendaFields)
+  .object({
+    ...agendaFields,
+    description: agendaFields.description.default(''),
+    speaker: agendaFields.speaker.default(''),
+    room: agendaFields.room.default(''),
+  })
   .refine((data) => data.endTime > data.startTime, endAfterStart);
 
 export const updateAgendaItemSchema = z

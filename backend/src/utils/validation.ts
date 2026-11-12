@@ -4,6 +4,10 @@ import { z } from 'zod';
  * Piezas de validación (zod) reutilizadas por varios módulos.
  */
 
+// Mensajes de error genéricos de zod en español (ej: "Entrada inválida: se esperaba número").
+// Los mensajes propios que escribimos en cada esquema tienen prioridad.
+z.config(z.locales.es());
+
 /** Convierte "" en undefined: un campo de formulario vacío = "no enviado". */
 export const emptyToUndefined = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;

@@ -25,13 +25,13 @@ const envSchema = z
     MONGODB_URI: z.preprocess(
       emptyToUndefined,
       z
-        .string({ required_error: 'Falta MONGODB_URI (cadena de conexión a MongoDB)' })
+        .string({ error: 'Falta MONGODB_URI (cadena de conexión a MongoDB)' })
         .regex(/^mongodb(\+srv)?:\/\//, 'MONGODB_URI debe empezar con mongodb:// o mongodb+srv://'),
     ),
     JWT_SECRET: z.preprocess(
       emptyToUndefined,
       z
-        .string({ required_error: 'Falta JWT_SECRET (clave secreta para firmar los tokens)' })
+        .string({ error: 'Falta JWT_SECRET (clave secreta para firmar los tokens)' })
         .min(16, 'JWT_SECRET debe tener al menos 16 caracteres'),
     ),
     JWT_EXPIRES_IN: z.preprocess(emptyToUndefined, z.string().default('1d')),

@@ -1,10 +1,10 @@
-import type { RequestHandler } from 'express';
-import type { ZodTypeAny } from 'zod';
+import type { Request, RequestHandler } from 'express';
+import type { ZodType } from 'zod';
 
 interface ValidationSchemas {
-  body?: ZodTypeAny;
-  query?: ZodTypeAny;
-  params?: ZodTypeAny;
+  body?: ZodType;
+  query?: ZodType;
+  params?: ZodType;
 }
 
 /**
@@ -18,8 +18,8 @@ export const validate =
   (schemas: ValidationSchemas): RequestHandler =>
   (req, _res, next) => {
     try {
-      if (schemas.params) req.params = schemas.params.parse(req.params);
-      if (schemas.query) req.query = schemas.query.parse(req.query);
+      if (schemas.params) req.params = schemas.params.parse(req.params) as Request['params'];
+      if (schemas.query) req.query = schemas.query.parse(req.query) as Request['query'];
       if (schemas.body) req.body = schemas.body.parse(req.body);
       next();
     } catch (error) {
