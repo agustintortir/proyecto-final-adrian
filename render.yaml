@@ -1,0 +1,59 @@
+# Blueprint de Render: define el backend (Web Service) y el frontend (Static Site).
+# En Render: New > Blueprint > elegir este repo. Las variables con "sync: false"
+# se completan a mano en el panel (son secretos o URLs que se conocen después).
+services:
+  # ---------- Backend: API Express ----------
+  - type: web
+    name: networkinghub-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    # --include=dev porque TypeScript es devDependency y lo necesitamos para compilar
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: CORS_ORIGIN
+        sync: false # URL del frontend, ej: https://networkinghub-web.onrender.com
+      - key: LOG_LEVEL
+        value: info
+      - key: STORAGE_DRIVER
+        value: local # cambiar a s3 si se configura el bucket (recomendado en Render)
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_BUCKET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false # URL del backend, ej: https://networkinghub-api.onrender.com
+
+  # ---------- Frontend: React (Vite) como sitio estático ----------
+  - type: web
+    name: networkinghub-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # URL del backend + /api, ej: https://networkinghub-api.onrender.com/api
+      - key: VITE_APP_NAME
+        value: NetworkingHub
+    routes:
+      # Todas las rutas las resuelve React Router
+      - type: rewrite
+        source: /*
+        destination: /index.html
