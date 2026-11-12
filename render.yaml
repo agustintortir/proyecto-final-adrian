@@ -27,16 +27,10 @@ services:
         sync: false # URL del frontend, ej: https://networkinghub-web.onrender.com
       - key: LOG_LEVEL
         value: info
+      # Imágenes en el disco del servidor. Para usar S3: en Render > Environment cambiar a "s3"
+      # y agregar AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY y AWS_S3_BUCKET.
       - key: STORAGE_DRIVER
-        value: local # cambiar a s3 si se configura el bucket (recomendado en Render)
-      - key: AWS_REGION
-        sync: false
-      - key: AWS_ACCESS_KEY_ID
-        sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
-      - key: AWS_S3_BUCKET
-        sync: false
+        value: local
       - key: PUBLIC_BASE_URL
         sync: false # URL del backend, ej: https://networkinghub-api.onrender.com
 

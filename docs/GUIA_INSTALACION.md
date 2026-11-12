@@ -268,7 +268,7 @@ El archivo `render.yaml` define los dos servicios. Pasos:
    - `CORS_ORIGIN`: `https://networkinghub-web.onrender.com` (la URL del front; si Render le asigna otra, usar esa).
    - `PUBLIC_BASE_URL`: `https://networkinghub-api.onrender.com`.
    - `VITE_API_URL`: `https://networkinghub-api.onrender.com/api`.
-   - Las de AWS: dejarlas vacías si no se usa S3.
+   - S3 no se pide: el blueprint usa `STORAGE_DRIVER=local`. Para activarlo más adelante, en el servicio `networkinghub-api` → **Environment**: cambiar `STORAGE_DRIVER` a `s3` y agregar las 4 variables `AWS_*` (ver §9).
    - `JWT_SECRET` se genera solo.
 5. **Apply / Deploy**. Esperar a que ambos queden "Live".
 6. Si la URL real de algún servicio es distinta a la que pusiste: corregir `CORS_ORIGIN` / `VITE_API_URL` en Environment y hacer **Manual Deploy** del servicio (el front necesita rebuild para tomar `VITE_API_URL`).
