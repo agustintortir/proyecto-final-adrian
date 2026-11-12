@@ -32,20 +32,39 @@ export async function registerToEvent(eventId: string, userId: string) {
     throw conflict('Ya estás inscripto en este evento', 'ALREADY_REGISTERED');
   }
 
+  // 1) Chequeo rápido: si ya está lleno, cortamos acá con un mensaje claro.
   const registered = await countConfirmed(event._id);
   if (registered >= event.capacity) {
     throw conflict('No quedan cupos disponibles para este evento', 'EVENT_FULL');
   }
 
-  // Si se había inscripto y canceló, reactivamos la misma inscripción (el índice único no permite otra).
-  if (existing) {
-    existing.status = 'confirmed';
-    existing.registeredAt = new Date();
-    await existing.save();
-    return existing.toJSON();
+  // 2) "Reservamos" el lugar: guardamos la inscripción.
+  //    Si se había inscripto y canceló, reactivamos la misma (el índice único no permite otra).
+  const registration =
+    existing ?? new Registration({ user: userId, event: event._id, status: 'confirmed' });
+  registration.status = 'confirmed';
+  registration.registeredAt = new Date();
+  await registration.save();
+
+  // 3) Verificación ANTI-CARRERA: si varias personas se inscribieron al mismo tiempo por el
+  //    último lugar, todas pasaron el chequeo del paso 1. Ahora cada una cuenta cuántas
+  //    inscripciones confirmadas llegaron ANTES que la suya (por fecha y, si empatan, por _id).
+  //    Solo las primeras "capacity" se quedan con el lugar; las demás se deshacen.
+  //    Así el cupo nunca se supera, aunque lleguen muchas requests juntas.
+  const arrivedBefore = await Registration.countDocuments({
+    event: event._id,
+    status: 'confirmed',
+    $or: [
+      { registeredAt: { $lt: registration.registeredAt } },
+      { registeredAt: registration.registeredAt, _id: { $lt: registration._id } },
+    ],
+  });
+  if (arrivedBefore >= event.capacity) {
+    registration.status = 'cancelled';
+    await registration.save();
+    throw conflict('No quedan cupos disponibles para este evento', 'EVENT_FULL');
   }
 
-  const registration = await Registration.create({ user: userId, event: event._id });
   return registration.toJSON();
 }
 

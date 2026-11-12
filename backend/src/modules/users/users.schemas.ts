@@ -6,7 +6,8 @@ export const updateMeSchema = z.object({
   name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100).optional(),
   company: optionalText(100),
   position: optionalText(100),
-  industry: z.preprocess(emptyToUndefined, z.enum(INDUSTRIES).optional()),
+  // "" = borrar el rubro (el usuario limpió el campo en el formulario)
+  industry: z.union([z.enum(INDUSTRIES), z.literal('')]).optional(),
   interests: z.array(z.enum(INTERESTS)).max(10, 'Elegí como máximo 10 intereses').optional(),
   bio: optionalText(500),
   linkedinUrl: z

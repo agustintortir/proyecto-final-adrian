@@ -20,7 +20,10 @@ export async function getMe(userId: string) {
 
 export async function updateMe(userId: string, input: UpdateMeInput) {
   const user = await findUserOrFail(userId);
-  user.set(input);
+  const { industry, ...rest } = input;
+  user.set(rest);
+  // industry "" significa "sin rubro": se borra el campo (undefined) en lugar de guardar un texto vacío
+  if (industry !== undefined) user.set('industry', industry === '' ? undefined : industry);
   await user.save();
   return user.toJSON();
 }

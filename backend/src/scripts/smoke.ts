@@ -267,6 +267,64 @@ async function run() {
     assert((third.body as Json).error.code === 'EVENT_FULL', 'código esperado EVENT_FULL');
   });
 
+  await check('6 inscripciones SIMULTÁNEAS a un evento con cupo 2 -> solo entran 2', async () => {
+    const created = await api('POST', '/api/events', {
+      token: state.orgToken,
+      body: {
+        title: 'Evento carrera',
+        type: 'talk',
+        description: 'Prueba de inscripciones simultáneas.',
+        location: 'Sala',
+        startDate: start.toISOString(),
+        endDate: end.toISOString(),
+        capacity: 2,
+      },
+    });
+    expectStatus(created, 201);
+    const raceEventId = (created.body as Json)._id;
+
+    // 6 participantes nuevos
+    const tokens: string[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      const reg = await api('POST', '/api/auth/register', {
+        body: {
+          name: `Carrera ${i}`,
+          email: `carrera${i}@test.com`,
+          password: 'Smoke1234!',
+          role: 'participant',
+        },
+      });
+      expectStatus(reg, 201);
+      tokens.push((reg.body as Json).token);
+    }
+
+    // Todas las inscripciones al mismo tiempo (Promise.all)
+    const responses = await Promise.all(
+      tokens.map((token) => api('POST', `/api/events/${raceEventId}/register`, { token })),
+    );
+    const ok = responses.filter((r) => r.status === 201).length;
+    const full = responses.filter((r) => r.status === 409).length;
+    assert(ok === 2 && full === 4, `entraron ${ok} y rechazadas ${full} (esperado 2 y 4)`);
+
+    const detail = await api('GET', `/api/events/${raceEventId}`);
+    assert((detail.body as Json).registrationsCount === 2, 'el cupo se superó');
+  });
+
+  await check('Editar solo el título NO borra etiquetas ni otros datos', async () => {
+    const res = await api('PUT', `/api/events/${state.eventId}`, {
+      token: state.orgToken,
+      body: { title: 'Evento Smoke Test (editado)' },
+    });
+    expectStatus(res, 200);
+    const body = res.body as Json;
+    assert(body.title === 'Evento Smoke Test (editado)', 'no cambió el título');
+    assert(
+      body.tags.length === 1 && body.tags[0] === 'IA',
+      `se perdieron las etiquetas: ${JSON.stringify(body.tags)}`,
+    );
+    assert(body.status === 'published', `cambió el estado: ${body.status}`);
+  });
+
   await check('GET /api/events/:id muestra agenda, inscriptos e isRegistered', async () => {
     const res = await api('GET', `/api/events/${state.eventId}`, { token: state.partToken });
     expectStatus(res, 200);
@@ -413,6 +471,17 @@ async function run() {
       form: badForm,
     });
     expectStatus(bad, 400);
+  });
+
+  await check('Perfil: se puede borrar el rubro sin tocar el resto', async () => {
+    const res = await api('PUT', '/api/users/me', {
+      token: state.smokeToken,
+      body: { industry: '' },
+    });
+    expectStatus(res, 200);
+    const body = res.body as Json;
+    assert(body.industry === undefined, `el rubro sigue siendo ${body.industry}`);
+    assert(body.company === 'Smoke SA', 'se borró la empresa');
   });
 
   await check('Ruta inexistente -> 404 con formato de error estándar', async () => {
