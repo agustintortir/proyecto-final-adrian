@@ -12,6 +12,7 @@ import {
   Row,
   Skeleton,
   Typography,
+  theme,
 } from 'antd';
 import { ArrowLeftOutlined, SendOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -33,6 +34,8 @@ export function MessagesPage() {
   const { refresh: refreshUnread } = useUnreadMessages();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
+  // Colores del tema actual (claro u oscuro) para los fondos del chat
+  const { token } = theme.useToken();
 
   const [conversations, setConversations] = useState<Connection[]>([]);
   const [loadingConversations, setLoadingConversations] = useState(true);
@@ -126,7 +129,7 @@ export function MessagesPage() {
                 style={{
                   cursor: 'pointer',
                   padding: '12px 16px',
-                  background: connection._id === connectionId ? '#f0f5ff' : undefined,
+                  background: connection._id === connectionId ? token.colorPrimaryBg : undefined,
                 }}
               >
                 <List.Item.Meta
@@ -176,7 +179,14 @@ export function MessagesPage() {
       }
       styles={{ body: { padding: 0 } }}
     >
-      <div style={{ height: 420, overflowY: 'auto', padding: 16, background: '#fafafa' }}>
+      <div
+        style={{
+          height: 420,
+          overflowY: 'auto',
+          padding: 16,
+          background: token.colorFillQuaternary,
+        }}
+      >
         {loadingMessages ? (
           <Skeleton active />
         ) : messages.length === 0 ? (
@@ -202,7 +212,7 @@ export function MessagesPage() {
         )}
         <div ref={bottomRef} />
       </div>
-      <Flex gap={8} style={{ padding: 12, borderTop: '1px solid #f0f0f0' }}>
+      <Flex gap={8} style={{ padding: 12, borderTop: `1px solid ${token.colorBorderSecondary}` }}>
         <Input.TextArea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

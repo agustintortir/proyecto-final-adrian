@@ -1,9 +1,15 @@
+import { Suspense } from 'react';
 import { Card, Flex, Typography } from 'antd';
 import { Link, Outlet } from 'react-router-dom';
 import { APP_NAME } from '../config/env';
+import { useTheme } from '../context/ThemeContext';
+import { PageLoader } from '../components/PageLoader';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 /** Layout simple y centrado para Login y Registro. */
 export function AuthLayout() {
+  const { isDark } = useTheme();
+
   return (
     <Flex
       align="center"
@@ -11,9 +17,12 @@ export function AuthLayout() {
       style={{
         minHeight: '100vh',
         padding: 16,
-        background: 'linear-gradient(135deg, #f0f5ff 0%, #d6e4ff 100%)',
+        background: isDark
+          ? 'linear-gradient(135deg, #0b1020 0%, #1a2550 100%)'
+          : 'linear-gradient(135deg, #f0f5ff 0%, #d6e4ff 100%)',
       }}
     >
+      <ThemeToggle variant="floating" />
       <Card style={{ width: '100%', maxWidth: 520 }}>
         <Link to="/events">
           <Flex align="center" justify="center" gap={8} style={{ marginBottom: 16 }}>
@@ -23,7 +32,9 @@ export function AuthLayout() {
             </Typography.Title>
           </Flex>
         </Link>
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </Card>
     </Flex>
   );

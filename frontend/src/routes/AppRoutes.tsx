@@ -1,21 +1,54 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RoleRoute } from './RoleRoute';
-import { LoginPage } from '../pages/LoginPage';
-import { RegisterPage } from '../pages/RegisterPage';
-import { EventsPage } from '../pages/EventsPage';
-import { EventDetailPage } from '../pages/EventDetailPage';
-import { MyEventsPage } from '../pages/participant/MyEventsPage';
-import { NetworkingPage } from '../pages/participant/NetworkingPage';
-import { ConnectionsPage } from '../pages/participant/ConnectionsPage';
-import { MessagesPage } from '../pages/participant/MessagesPage';
-import { DashboardPage } from '../pages/organizer/DashboardPage';
-import { EventFormPage } from '../pages/organizer/EventFormPage';
-import { EventRegistrationsPage } from '../pages/organizer/EventRegistrationsPage';
-import { ProfilePage } from '../pages/ProfilePage';
-import { NotFoundPage } from '../pages/NotFoundPage';
+
+/**
+ * CARGA DIFERIDA (lazy): el código de cada página se descarga recién cuando se visita,
+ * así la aplicación abre más rápido. Mientras se descarga, los layouts muestran <PageLoader />.
+ * (Las páginas usan "export function X", por eso adaptamos el import a { default: X }.)
+ */
+const LoginPage = lazy(() => import('../pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() =>
+  import('../pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+);
+const EventsPage = lazy(() =>
+  import('../pages/EventsPage').then((m) => ({ default: m.EventsPage })),
+);
+const EventDetailPage = lazy(() =>
+  import('../pages/EventDetailPage').then((m) => ({ default: m.EventDetailPage })),
+);
+const MyEventsPage = lazy(() =>
+  import('../pages/participant/MyEventsPage').then((m) => ({ default: m.MyEventsPage })),
+);
+const NetworkingPage = lazy(() =>
+  import('../pages/participant/NetworkingPage').then((m) => ({ default: m.NetworkingPage })),
+);
+const ConnectionsPage = lazy(() =>
+  import('../pages/participant/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })),
+);
+const MessagesPage = lazy(() =>
+  import('../pages/participant/MessagesPage').then((m) => ({ default: m.MessagesPage })),
+);
+const DashboardPage = lazy(() =>
+  import('../pages/organizer/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const EventFormPage = lazy(() =>
+  import('../pages/organizer/EventFormPage').then((m) => ({ default: m.EventFormPage })),
+);
+const EventRegistrationsPage = lazy(() =>
+  import('../pages/organizer/EventRegistrationsPage').then((m) => ({
+    default: m.EventRegistrationsPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import('../pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
+const NotFoundPage = lazy(() =>
+  import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+);
 
 /**
  * Mapa de rutas de la aplicación.

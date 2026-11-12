@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Badge, Button, Dropdown, Flex, Grid, Layout, Menu, Space, Typography } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -15,6 +16,8 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useUnreadMessages } from '../context/UnreadMessagesContext';
 import { UserAvatar } from '../components/UserAvatar';
+import { PageLoader } from '../components/PageLoader';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { APP_NAME } from '../config/env';
 import { ROLE_LABELS } from '../utils/constants';
 
@@ -131,6 +134,8 @@ export function MainLayout() {
           style={{ flex: 1, minWidth: 0 }}
         />
 
+        <ThemeToggle />
+
         {user ? (
           <Dropdown menu={{ items: userMenu }} placement="bottomRight" trigger={['click']}>
             <Space style={{ cursor: 'pointer', color: '#fff', flexShrink: 0 }}>
@@ -159,7 +164,10 @@ export function MainLayout() {
 
       <Content style={{ padding: screens.md ? '32px' : '16px 12px' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <Outlet />
+          {/* Suspense: muestra un "cargando" mientras se descarga el código de la página */}
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </div>
       </Content>
 

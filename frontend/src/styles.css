@@ -1,9 +1,24 @@
 /* Estilos globales mínimos (el resto lo resuelve Ant Design) */
-body {
-  margin: 0;
-  background: #f5f7fb;
+
+/* Colores propios que cambian con el tema (<html data-theme="light|dark">, ver ThemeContext.tsx) */
+:root {
+  --nh-bg: #f5f7fb;
+  --nh-chat-theirs-bg: #ffffff;
+  --nh-chat-theirs-border: #f0f0f0;
 }
 
+html[data-theme='dark'] {
+  --nh-bg: #0b1020;
+  --nh-chat-theirs-bg: #1d2436;
+  --nh-chat-theirs-border: #2b3450;
+}
+
+body {
+  margin: 0;
+  background: var(--nh-bg);
+}
+
+/* ---------- Chat ---------- */
 .chat-bubble {
   max-width: 75%;
   padding: 8px 12px;
@@ -19,7 +34,117 @@ body {
 }
 
 .chat-bubble.theirs {
-  background: #fff;
-  border: 1px solid #f0f0f0;
+  background: var(--nh-chat-theirs-bg);
+  border: 1px solid var(--nh-chat-theirs-border);
   border-bottom-left-radius: 4px;
+}
+
+/* ---------- Botón de modo oscuro (luna <-> sol) ---------- */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.4s ease,
+    transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.08);
+}
+
+.theme-toggle:active {
+  transform: scale(0.92);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #69b1ff;
+  outline-offset: 2px;
+}
+
+/* Variante flotante (login / registro), sobre fondo claro */
+.theme-toggle--floating {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  color: #2f54eb;
+  border-color: rgba(47, 84, 235, 0.3);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(6px);
+}
+
+.theme-toggle--floating:hover {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+html[data-theme='dark'] .theme-toggle--floating {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(20, 26, 43, 0.7);
+}
+
+/* Los dos íconos están superpuestos: uno entra girando y el otro sale */
+.theme-toggle__icon {
+  position: absolute;
+  font-size: 18px;
+  transition:
+    transform 0.55s cubic-bezier(0.68, -0.55, 0.27, 1.55),
+    opacity 0.35s ease;
+}
+
+.theme-toggle__moon {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+.theme-toggle__sun {
+  color: #ffc53d;
+  transform: rotate(-120deg) scale(0);
+  opacity: 0;
+}
+
+.theme-toggle.is-dark {
+  box-shadow: 0 0 16px rgba(255, 197, 61, 0.45);
+}
+
+.theme-toggle.is-dark .theme-toggle__moon {
+  transform: rotate(120deg) scale(0);
+  opacity: 0;
+}
+
+.theme-toggle.is-dark .theme-toggle__sun {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+/* Transición de toda la pantalla: la animamos nosotros (círculo que se expande) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-toggle__icon {
+    transition: none;
+  }
 }

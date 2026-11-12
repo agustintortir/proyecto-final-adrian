@@ -9,6 +9,17 @@ export default defineConfig({
     strictPort: true, // si el puerto está ocupado, avisa en lugar de usar otro (CORS depende de él)
   },
   build: {
-    chunkSizeWarningLimit: 2000, // Ant Design es grande; evitamos el aviso
+    chunkSizeWarningLimit: 1200, // Ant Design es grande por sí solo; evitamos el aviso
+    rollupOptions: {
+      output: {
+        // Separamos las librerías en archivos propios: el navegador las guarda en caché
+        // y no las vuelve a descargar cuando cambia el código de la app.
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          antd: ['antd', '@ant-design/icons'],
+          utils: ['axios', 'dayjs'],
+        },
+      },
+    },
   },
 });
